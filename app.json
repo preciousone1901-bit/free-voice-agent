@@ -6,7 +6,10 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.freevoiceagent.app",
@@ -16,7 +19,9 @@
     },
     "android": {
       "package": "com.freevoiceagent.app",
-      "permissions": ["RECORD_AUDIO"],
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -33,7 +38,8 @@
         {
           "microphonePermission": "Allow Free Voice Agent to access the microphone for voice commands."
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }
