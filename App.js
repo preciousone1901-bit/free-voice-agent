@@ -15,7 +15,12 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from "react-native";
-import { Audio } from "expo-av";
+import {
+  useAudioRecorder,
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  setAudioModeAsync,
+} from "expo-audio";
 import * as Speech from "expo-speech";
 import { evaluate } from "mathjs";
 
@@ -375,7 +380,7 @@ export default function App() {
   const [isRecording, setIsRecording] = useState(false);
 
   const scrollRef = useRef(null);
-  const recordingRef = useRef(null);
+  const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
 
   useEffect(() => {
     if (hasGroq) {
@@ -519,9 +524,9 @@ export default function App() {
 
   async function startRecording() {
     try {
-      const permission = await Audio.requestPermissionsAsync();
+      const permission = await requestRecordingPermissionsAsync();
 
-      if (permission.status !== "granted") {
+      if (!permission.granted) {
         Alert.alert(
           "Microphone permission needed",
           "Please allow microphone access to use voice commands."
@@ -529,18 +534,14 @@ export default function App() {
         return;
       }
 
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-        staysActiveInBackground: false,
-        shouldPlay: false,
+      await setAudioModeAsync({
+        allowsRecording: true,
+        playsInSilentMode: true,
       });
 
-      const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
-      );
+      await audioRecorder.prepareToRecordAsync();
+      audioRecorder.record();
 
-      recordingRef.current = recording;
       setIsRecording(true);
       setStatus("Recording... Tap mic to stop.");
     } catch (error) {
@@ -556,21 +557,20 @@ export default function App() {
   }
 
   async function stopRecording() {
-    if (!recordingRef.current) {
+    if (!isRecording) {
       return;
     }
 
     try {
-      await recordingRef.current.stopAndUnloadAsync();
+      await audioRecorder.stop();
 
-      const uri = recordingRef.current.getURI();
+      const uri = audioRecorder.uri;
 
-      recordingRef.current = null;
       setIsRecording(false);
 
       if (Platform.OS === "ios") {
-        await Audio.setAudioModeAsync({
-          allowsRecordingIOS: false,
+        await setAudioModeAsync({
+          allowsRecording: false,
         });
       }
 
@@ -589,7 +589,6 @@ export default function App() {
         setStatus("Could not hear anything.");
       }
     } catch (error) {
-      recordingRef.current = null;
       setIsRecording(false);
       setStatus("Voice error");
       setMessages((prev) => [

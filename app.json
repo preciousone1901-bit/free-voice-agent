@@ -29,7 +29,7 @@
     },
     "plugins": [
       [
-        "expo-av",
+        "expo-audio",
         {
           "microphonePermission": "Allow Free Voice Agent to access the microphone for voice commands."
         }
